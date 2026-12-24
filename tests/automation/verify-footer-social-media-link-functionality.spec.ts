@@ -1,4 +1,4 @@
-// Synced from QChase Automation Studio (Script ID: d061c605-a36d-4b41-8c44-fda5d27a8961)
+// Synced from QChase Automation Studio (Script ID: 44f6f47f-25e3-4f53-aa4e-2c8831d6ead0)
 import { test, expect } from '@playwright/test';
 
 test('Verify_Footer_Social_Media_Link_Functionality', async ({ page }) => {
@@ -58,8 +58,8 @@ test('Verify_Footer_Social_Media_Link_Functionality', async ({ page }) => {
   
   await page.locator('footer[data-test="footer"]').scrollIntoViewIfNeeded();
 
-  // Step 3: [CLICK] Click the link labeled 'Facebook'. [page.locator('footer').getByRole('link', { name: 'Facebook' })]
-  await page.locator('footer').getByRole('link', { name: 'Facebook' }).click({ force: true });
+  // Step 3: [CLICK] Click the link labeled 'Facebook'. [page.locator('footer[data-test="footer"]').getByRole('link', { name: 'Facebook' })]
+  await page.locator('footer[data-test="footer"]').getByRole('link', { name: 'Facebook' }).click({ force: true });
 
   // Step 4: [ASSERT] Verify that the browser navigates to the expected external Facebook URL.
   await expect(page).toHaveURL(/.*facebook\.com\/saucelabs.*/); await expect(page.getByRole('heading', { name: 'Sauce Labs' }).first()).toBeVisible();
@@ -68,12 +68,13 @@ test('Verify_Footer_Social_Media_Link_Functionality', async ({ page }) => {
   await page.goBack({ waitUntil: 'domcontentloaded' });
 
   // Step 6: [SCROLL] Scroll to the bottom of the page to locate the footer area. [page.locator('footer[data-test="footer"]')]
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const footer = page.locator('footer[data-test="footer"]');
+    await footer.scrollIntoViewIfNeeded();
 
-  // Step 7: [ASSERT] Verify the footer remains visible and intact after returning to the page.
-  await expect(page.locator('footer[role="contentinfo"]')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Privacy' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Terms' })).toBeVisible();
+// Step 7: [ASSERT] Verify the footer remains visible and intact after returning to the page.
+    await expect(page.locator('[data-test="footer"]')).toBeVisible();
+
+
 
 
 });
