@@ -1,4 +1,4 @@
-// Synced from QChase Automation Studio (Script ID: 2b3a7ec3-b4bf-49a9-9483-fc1fc23d36cd)
+// Synced from QChase Automation Studio (Script ID: 16d410f8-18ae-496d-a253-d5d726234782)
 import { test, expect } from '@playwright/test';
 
 test('Verify_Footer_Social_Media_Link_Functionality', async ({ page }) => {
@@ -62,7 +62,7 @@ test('Verify_Footer_Social_Media_Link_Functionality', async ({ page }) => {
   await page.locator('footer').getByRole('link', { name: 'Facebook' }).click({ force: true });
 
   // Step 4: [ASSERT] Verify that the browser navigates to the expected external Facebook URL.
-  await expect(page).toHaveURL(/.*facebook\.com/saucelabs.*/); await expect(page.getByRole('heading', { name: 'Sauce Labs' }).first()).toBeVisible();
+  await expect(page).toHaveURL(/.*facebook\.com\/saucelabs.*/); await expect(page.getByRole('heading', { name: 'Sauce Labs' }).first()).toBeVisible();
 
   // Step 5: [GO_BACK] Navigate back to the application. [page.locator('.login_logo')]
   await page.goBack({ waitUntil: 'domcontentloaded' });
