@@ -1,4 +1,4 @@
-// Synced from QChase Automation Studio (Script ID: 900a8917-7dec-4493-a022-efc14553460c)
+// Synced from QChase Automation Studio (Script ID: 2b3a7ec3-b4bf-49a9-9483-fc1fc23d36cd)
 import { test, expect } from '@playwright/test';
 
 test('Verify_Footer_Social_Media_Link_Functionality', async ({ page }) => {
@@ -14,6 +14,23 @@ test('Verify_Footer_Social_Media_Link_Functionality', async ({ page }) => {
 
   // Step 2: [SCROLL] Scroll to the bottom of the page to locate the footer area. [page.locator('footer[data-test="footer"]')]
   // [AUTH] Automated login guard — injected by QChase (uses TestEnv credentials)
+  const isLoginWallPresent = await page.locator('input[type="password"], input[data-test="password"], input[name="password"], #password').isVisible().catch(() => false);
+  if (isLoginWallPresent) {
+    const usernameField = page.locator('#user-name, #username, input[data-test="username"], input[name*="user" i]').first();
+    const passwordField = page.locator('input[type="password"], input[data-test="password"], input[name="password"], #password').first();
+    const submitButton = page.locator('#login-button, button[data-test="login-button"], input[data-test="login-button"], button[type="submit"], input[type="submit"]').first();
+    if (TestEnv.USERNAME) await usernameField.fill(TestEnv.USERNAME).catch(() => {});
+    if (TestEnv.PASSWORD) await passwordField.fill(TestEnv.PASSWORD).catch(() => {});
+    if (await submitButton.isVisible().catch(() => false)) {
+      await submitButton.click({ timeout: 5000 }).catch(() => {});
+    } else {
+      await passwordField.press('Enter').catch(() => {});
+    }
+    await page.waitForLoadState('networkidle').catch(() => {});
+    await page.waitForTimeout(1000);
+  }
+
+    // [AUTH] Automated login guard — injected by QChase (uses TestEnv credentials)
   const _userField = page.locator('#user-name, #username, input[type="text"][name*="user" i], input[type="email"], input[name*="user" i], input[placeholder*="user" i], input[data-test*="user" i], input[data-testid*="user" i]').first();
   let _passField = page.locator('#password, input[type="password"], input[data-test*="pass" i], input[data-testid*="pass" i]').first();
   if (await _userField.isVisible().catch(() => false) || await _passField.isVisible().catch(() => false)) {
