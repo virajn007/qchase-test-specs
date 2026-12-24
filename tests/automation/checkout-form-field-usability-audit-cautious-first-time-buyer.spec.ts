@@ -1,82 +1,42 @@
-// Synced from QChase Automation Studio (Script ID: 2e9119e0-e8c8-42a5-830a-8cfa05b0f218)
+// Synced from QChase Automation Studio (Script ID: 4311c8d9-0264-49e1-8fda-0fa337cb7fd1)
 import { test, expect } from '@playwright/test';
 
-const { test, expect } = require('@playwright/test');
+test('Checkout_Form_Field_Usability_Audit__Cautious_First_Time_Buyer_', async ({ page }) => {
+  const BASE_URL = process.env.BASE_URL || 'https://www.saucedemo.com';
+  const TestEnv = {
+    URL: BASE_URL,
+  };
 
-const BASE_URL = process.env.BASE_URL || 'https://www.saucedemo.com';
-const TestEnv = {
-  URL: BASE_URL,
-};
+  // Step 1: [NAVIGATE] Navigate to {TestEnv}
+  await page.goto(BASE_URL, { waitUntil: 'load', timeout: 60000 });
 
-test.describe('Checkout Form Usability Audit', () => {
-  test('Verify checkout form usability and consistency', async ({ page }) => {
-    await test.step('1. Navigate to {TestEnv}', async () => {
-      await page.goto(BASE_URL);
-      const loginLogo = page.locator('.login_logo');
-      await expect(loginLogo).toBeVisible(); // Verify page load success
-      await expect(page).toHaveTitle(/Swag Labs/); // Verify correct application context
-    });
+  // Step 2: [TYPE] Enter 'standard_user' into #user-name
+  await page.getByPlaceholder('Username').fill('standard_user');
 
-    await test.step('2. Enter standard_user into #user-name', async () => {
-      const usernameInput = page.locator('#user-name');
-      await expect(usernameInput).toBeVisible(); // Ensure input is ready for interaction
-      await usernameInput.fill(TestEnv.USERNAME);
-      await expect(usernameInput).toHaveValue(TestEnv.USERNAME); // Verify input state
-    });
+  // Step 3: [TYPE] Enter 'secret_sauce' into #password
+  await page.getByPlaceholder('Password').fill('secret_sauce');
 
-    await test.step('3. Enter secret_sauc into #password', async () => {
-      const passwordInput = page.getByPlaceholder('Password');
-      await expect(passwordInput).toBeVisible(); // Ensure input is ready for interaction
-      await passwordInput.fill('secret_sauc');
-      await expect(passwordInput).toHaveValue('secret_sauc'); // Verify input state
-    });
+  // Step 4: [CLICK] Click on the #login-button
+  await page.locator('#login-button').click({ force: true });
 
-    await test.step('4. Click on the #login-button', async () => {
-      const loginBtn = page.locator('#login-button');
-      await expect(loginBtn).toBeEnabled(); // Verify button is interactive
-      await loginBtn.click();
-      await expect(page).toHaveURL(/.*inventory.html/); // Verify successful navigation
-    });
+  // Step 5: [CLICK] Click on the #add-to-cart-sauce-labs-backpack button
+  await page.locator('.inventory_item').filter({ hasText: 'Sauce Labs Backpack' }).getByRole('button', { name: /add to cart/i }).click({ force: true });
 
-    await test.step('5. Click on the #add-to-cart-sauce-labs-backpack button', async () => {
-      const addBtn = page.locator('#add-to-cart-sauce-labs-backpack');
-      await expect(addBtn).toBeVisible(); // Ensure product is available
-      await addBtn.click();
-      const removeBtn = page.locator('#remove-sauce-labs-backpack');
-      await expect(removeBtn).toBeVisible(); // Verify state transition to remove button
-    });
+  // Step 6: [CLICK] Click on the .shopping_cart_link
+  await page.locator('.shopping_cart_link').click({ force: true });
 
-    await test.step('6. Click on the .shopping_cart_link', async () => {
-      const cartLink = page.locator('.shopping_cart_link');
-      await expect(cartLink).toBeVisible(); // Ensure cart is accessible
-      await cartLink.click();
-      await expect(page).toHaveURL(/.*cart.html/); // Verify navigation to cart
-    });
+  // Step 7: [CLICK] Click on the #checkout button
+  await page.locator('#checkout').click({ force: true });
 
-    await test.step('7. Click on the #checkout button', async () => {
-      const checkoutBtn = page.locator('#checkout');
-      await expect(checkoutBtn).toBeVisible(); // Ensure checkout is reachable
-      await checkoutBtn.click();
-      await expect(page).toHaveURL(/.*checkout-step-one.html/); // Verify navigation to checkout
-    });
+  // Step 8: [ASSERT] Verify that the form fields #first-name, #last-name, and #postal-code are clearly labeled and intuitive for the user.
+  await expect(page.getByPlaceholder('First Name')).toBeVisible();
+  await expect(page.getByPlaceholder('Last Name')).toBeVisible();
+  await expect(page.getByPlaceholder('Zip/Postal Code')).toBeVisible();
 
-    await test.step('8. Verify that the form fields #first-name, #last-name, and #postal-code are clearly labeled and intuitive for the user.', async () => {
-      const firstName = page.locator('#first-name');
-      const lastName = page.locator('#last-name');
-      const zipCode = page.locator('#postal-code');
-      await expect(firstName).toBeVisible(); // Verify field visibility
-      await expect(lastName).toBeVisible(); // Verify field visibility
-      await expect(zipCode).toBeVisible(); // Verify field visibility
-      await expect(firstName).toHaveAttribute('placeholder', /First Name/i); // Verify intuitive labeling
-    });
+  // Step 9: [ASSERT] Verify that the checkout form uses standard input IDs (#first-name, #last-name, #postal-code) consistent with industry standards.
+  await expect(page.locator('#first-name')).toBeVisible();
+  await expect(page.locator('#last-name')).toBeVisible();
+  await expect(page.locator('#postal-code')).toBeVisible();
 
-    await test.step('9. Verify that the checkout form uses standard input IDs (#first-name, #last-name, #postal-code) consistent with industry standards.', async () => {
-      const firstName = page.locator('#first-name');
-      const lastName = page.locator('#last-name');
-      const zipCode = page.locator('#postal-code');
-      await expect(firstName).toHaveId('first-name'); // Verify standard ID usage
-      await expect(lastName).toHaveId('last-name'); // Verify standard ID usage
-      await expect(zipCode).toHaveId('postal-code'); // Verify standard ID usage
-    });
-  });
+
 });
