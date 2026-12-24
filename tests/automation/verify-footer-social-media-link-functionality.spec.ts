@@ -1,4 +1,4 @@
-// Synced from QChase Automation Studio (Script ID: 9f53f81b-daf3-430c-94b8-cdc1f6acbc47)
+// Synced from QChase Automation Studio (Script ID: 936f4846-cb47-49e1-b0d3-2378421ecee3)
 import { test, expect } from '@playwright/test';
 
 test('Verify_Footer_Social_Media_Link_Functionality', async ({ page }) => {
