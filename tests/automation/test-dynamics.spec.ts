@@ -1,4 +1,4 @@
-// Synced from QChase Automation Studio (Script ID: e2919d4e-cbda-4b88-8460-76933f6130b8)
+// Synced from QChase Automation Studio (Script ID: 4f954f99-ef74-4c58-bfbd-d880e25428aa)
 import { test, expect } from '@playwright/test';
 
 test('Test_Dynamics', async ({ page }) => {
@@ -38,13 +38,13 @@ test('Test_Dynamics', async ({ page }) => {
   await expect(inputElement).toHaveValue('Contoso Global Ltd');
 
   // Step 3: Type "100 Microsoft Way" into the Address 1 Street 1 field.
-  const inputElement_3 = page.getByLabel('Address 1 Street 1');
+  const inputElement_3 = page.getByLabel('Address 1: Street 1');
   await expect(inputElement_3).toBeVisible();
   await inputElement_3.fill('100 Microsoft Way');
   await expect(inputElement_3).toHaveValue('100 Microsoft Way');
 
   // Step 4: Click the Save button.
-  const saveBtn = page.getByRole('button', { name: 'Save' });
+  const saveBtn = page.getByRole('button', { name: 'Save', exact: true });
   await expect(saveBtn).toBeVisible();
   await saveBtn.click({ force: true });
 
