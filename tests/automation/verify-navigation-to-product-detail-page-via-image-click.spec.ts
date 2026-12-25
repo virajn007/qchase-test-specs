@@ -1,0 +1,68 @@
+// Synced from QChase Automation Studio (Script ID: fc1a0d9b-c1c2-491c-88a4-3a1b32b94655)
+import { test, expect } from '@playwright/test';
+
+test('Verify_Navigation_to_Product_Detail_Page_via_Image_Click', async ({ page }) => {
+  const BASE_URL = process.env.BASE_URL || 'https://www.saucedemo.com';
+  const TestEnv = {
+    URL: BASE_URL,
+    USERNAME: process.env.TEST_USERNAME || '',
+    PASSWORD: process.env.TEST_PASSWORD || '',
+  };
+
+  // Step 1: [NAVIGATE] Navigate to {TestEnv}.
+  await page.goto(BASE_URL, { waitUntil: 'load', timeout: 60000 });
+
+  // Step 2: [CLICK] Click on the product image for the Sauce Labs Bike Light.
+  // [AUTH] Automated login guard — injected by QChase (uses TestEnv credentials)
+  const _userField = page.locator('#user-name, #username, input[type="text"][name*="user" i], input[type="email"], input[name*="user" i], input[placeholder*="user" i], input[data-test*="user" i], input[data-testid*="user" i]').first();
+  let _passField = page.locator('#password, input[type="password"], input[data-test*="pass" i], input[data-testid*="pass" i]').first();
+  if (await _userField.isVisible().catch(() => false) || await _passField.isVisible().catch(() => false)) {
+    console.log('🔐 [AUTH] Active login wall detected. Performing automated login with TestEnv credentials...');
+    const _user = TestEnv.USERNAME;
+    const _pass = TestEnv.PASSWORD;
+    if (_user && await _userField.isVisible().catch(() => false)) {
+      await _userField.fill(_user);
+      if (!await _passField.isVisible().catch(() => false)) {
+        const _nextBtn = page.locator('button:has-text("Next"), button:has-text("Continue"), input[value*="Next" i], button[type="submit"], #login-button').first();
+        if (await _nextBtn.isVisible().catch(() => false)) await _nextBtn.click().catch(() => {});
+        else await _userField.press('Enter').catch(() => {});
+        await page.waitForSelector('#password, input[type="password"], input[data-test*="pass" i]', { state: 'visible', timeout: 7000 }).catch(() => {});
+        _passField = page.locator('#password, input[type="password"], input[data-test*="pass" i]').first();
+      }
+    }
+    if (_pass && await _passField.isVisible().catch(() => false)) await _passField.fill(_pass);
+    const _consentBox = page.locator('input[type="checkbox"][required], input[type="checkbox"][aria-required="true"], input[type="checkbox"][name*="agree" i], input[type="checkbox"][name*="term" i]').first();
+    if (await _consentBox.isVisible().catch(() => false) && !await _consentBox.isChecked().catch(() => true)) await _consentBox.check({ force: true }).catch(() => {});
+    const _submitBtn = page.locator('#login-button, button[type="submit"], input[type="submit"], [data-test="login-button"], button:has-text("Login"), button:has-text("Sign In"), button:has-text("Log In")').first();
+    await _submitBtn.click({ force: true, timeout: 5000 }).catch(() => {});
+    await page.waitForLoadState('domcontentloaded', { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(500);
+  }
+  
+  await page.locator('.inventory_item').filter({ hasText: 'Sauce Labs Bike Light' }).locator('a[id*="img_link"]').click({ force: true });
+
+  // Step 3: [ASSERT] Verify the page URL has changed to reflect the specific product detail view.
+  await expect(page).toHaveURL(/.*\/inventory-item\.htmlid=0/);
+
+  // Step 4: [VERIFY_VISIBLE] Verify the product title Sauce Labs Bike Light is visible on the detail page.
+  const titleLocator = page.locator('[data-test="inventory-item-name"]');
+  await expect(titleLocator).toBeVisible();
+  await expect(titleLocator).toHaveText('Sauce Labs Bike Light');
+
+  // Step 5: [VERIFY_VISIBLE] Verify the product description is visible on the detail page.
+  const description = page.locator('[data-test="inventory-item-desc"]');
+  await expect(description).toBeVisible();
+  const text = await description.textContent();
+  if (!text || text.trim() === '') {
+    throw new Error('Product description is empty or not visible');
+  }
+
+  // Step 6: [VERIFY_VISIBLE] Verify the price $9.99 is visible on the detail page.
+  await expect(page.locator('[data-test="inventory-item-price"]')).toHaveText('$9.99');
+  await expect(page.locator('[data-test="inventory-item-price"]')).toBeVisible();
+
+  // Step 7: [VERIFY_VISIBLE] Verify the Add to cart button is visible on the detail page.
+  await expect(page.getByRole('button', { name: 'Add to cart', exact: true }).or(page.getByRole('button', { name: new RegExp('Add to cart', 'i') })).first()).toBeVisible();
+
+
+});
